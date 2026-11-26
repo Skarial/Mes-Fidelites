@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#133b35">
+  <meta name="description" content="Retrouve les photos de tes cartes de fidélité, même hors connexion.">
+  <title>Mes Fidélités</title>
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="wallet-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></symbol>
+    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="archive-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9m-9 4h4"/></symbol>
+    <symbol id="photo-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 4 5"/></symbol>
+    <symbol id="camera-icon" viewBox="0 0 24 24"><path d="M8 6 9.5 4h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="expand-icon" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m-5 11h5v-5m-11 5H4v-5"/></symbol>
+    <symbol id="chevron-icon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="#wallet-icon"/></svg></span>Mes Fidélités</span>
+      <button id="backup-open" class="button button-header" type="button" aria-label="Sauvegarde des cartes" disabled><svg aria-hidden="true"><use href="#archive-icon"/></svg><span>Sauvegarde</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-labelledby="cards-title">
+      <div class="section-heading">
+        <div><h1 id="cards-title">Mes cartes</h1><p id="card-count" class="muted">Chargement…</p></div>
+        <button id="add-card" class="button primary" type="button" disabled><svg aria-hidden="true"><use href="#plus-icon"/></svg>Ajouter une carte</button>
+      </div>
+
+      <p id="storage-error" class="message error" role="alert" hidden>Impossible d’ouvrir le stockage local. Vérifie les réglages de ton navigateur, puis recharge la page.</p>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="card-art" aria-hidden="true"><span class="card-back"></span><span class="card-front"><span class="card-chip"></span><span class="card-bars"></span></span></div>
+        <h2>Ajoute ta première carte</h2>
+        <p>Choisis une photo dans ta galerie ou prends ta carte en photo.</p>
+      </div>
+      <ul id="card-list" class="card-list" aria-label="Cartes de fidélité" hidden></ul>
+    </section>
+    <p class="local-note">Tes photos restent sur cet appareil.</p>
+    <button id="install-app" class="text-button" type="button" hidden>Installer l’application</button>
+  </main>
+
+  <dialog id="editor" class="panel" aria-labelledby="editor-title">
+    <form id="card-form">
+      <div class="dialog-heading"><h2 id="editor-title">Ajouter une carte</h2><button class="icon-button" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+      <label class="field-label" for="store-name">Nom de l’enseigne</label>
+      <input id="store-name" name="store-name" type="text" maxlength="80" placeholder="Ex. Brico Dépôt" autocomplete="off" required>
+      <p class="field-label">Photo de la carte</p>
+      <div class="photo-choices">
+        <button id="choose-photo" class="button secondary" type="button"><svg aria-hidden="true"><use href="#photo-icon"/></svg>Galerie</button>
+        <button id="take-photo" class="button secondary" type="button"><svg aria-hidden="true"><use href="#camera-icon"/></svg>Appareil photo</button>
+      </div>
+      <input id="gallery-file" type="file" accept="image/*" hidden>
+      <input id="camera-file" type="file" accept="image/*" capture="environment" hidden>
+      <img id="photo-preview" class="photo-preview" alt="Aperçu de la carte" hidden>
+      <p id="editor-error" class="message error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close>Annuler</button><button id="save-card" class="button primary" type="submit">Enregistrer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+    <div id="viewer-content" class="viewer-content">
+    <div class="viewer-heading">
+      <h2 id="viewer-title"></h2>
+      <div class="viewer-tools"><button id="fullscreen" class="icon-button" type="button" aria-label="Activer le plein écran" hidden><svg aria-hidden="true"><use href="#expand-icon"/></svg></button><button class="icon-button" type="button" data-close aria-label="Fermer la carte"><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+    </div>
+    <div id="viewer-image-wrap" class="viewer-image-wrap">
+      <img id="viewer-image" alt="">
+    </div>
+    <div class="viewer-actions"><button id="delete-open" class="button danger-text" type="button">Supprimer</button><button id="edit-card" class="button secondary" type="button">Modifier</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="deletion" class="panel" aria-labelledby="delete-title">
+    <div class="dialog-heading"><h2 id="delete-title">Supprimer cette carte&nbsp;?</h2><button class="icon-button" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+    <p id="delete-description" class="muted"></p>
+    <p id="delete-error" class="message error" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="button secondary" type="button" data-close autofocus>Annuler</button><button id="delete-card" class="button danger" type="button">Supprimer</button></div>
+  </dialog>
+
+  <dialog id="backup" class="panel" aria-labelledby="backup-title">
+    <div class="dialog-heading"><h2 id="backup-title">Sauvegarde</h2><button class="icon-button" type="button" data-close aria-label="Fermer"><svg aria-hidden="true"><use href="#close-icon"/></svg></button></div>
+    <div class="backup-action"><button id="export-backup" class="button primary" type="button">Exporter les cartes</button><p class="muted">Télécharge un fichier contenant les noms et les photos.</p></div>
+    <div class="backup-action"><button id="import-backup" class="button secondary" type="button">Restaurer une sauvegarde</button><p class="muted">Ajoute les cartes manquantes et conserve les cartes déjà présentes.</p></div>
+    <input id="backup-file" type="file" accept=".json,application/json" hidden>
+    <p id="backup-message" class="message" role="status" hidden></p>
+  </dialog>
+
+  <p id="toast" class="toast" role="status" aria-atomic="true" hidden></p>
+</body>
+</html>
