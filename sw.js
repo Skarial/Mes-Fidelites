@@ -1,10 +1,10 @@
 const scope = self.registration.scope;
 const cachePrefix = `mes-fidelites:${scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const appShell = new URL('index.html', scope).href;
 const assets = [
   'index.html', 'styles.css', 'app.js', 'storage.js', 'photos.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+  'manifest.webmanifest', 'icons/launcher-v2-192.png', 'icons/launcher-v2-512.png',
 ].map((path) => new URL(path, scope).href);
 
 self.addEventListener('install', (event) => {
